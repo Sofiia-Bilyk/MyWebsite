@@ -270,6 +270,7 @@ export interface Post {
   emoji: string;
   color: string;
   fullStory?: string;
+  href?: string;
 }
 
 export const POSTS: Post[] = [
@@ -299,6 +300,15 @@ export const POSTS: Post[] = [
     emoji: "🧠",
     color: "hsl(145 30% 93%)",
     fullStory: "Coming soon — the story behind combining computation with cognition, and why understanding people is as important as understanding code.",
+  },
+  {
+    id: "ai-for-good",
+    tag: "AI",
+    title: "AI for good",
+    date: "",
+    emoji: "🌱",
+    color: "hsl(165 32% 90%)",
+    href: "/ai_for_good_essay",
   },
 ];
 

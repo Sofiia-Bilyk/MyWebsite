@@ -115,10 +115,12 @@ export default function Thoughts() {
         {POSTS.slice(0, NODE_POSITIONS.length).map((post, i) => {
           const pos = NODE_POSITIONS[i];
           const isHovered = hoveredIdx === i;
+          const Node = post.href ? "a" : "div";
 
           return (
-            <div
+            <Node
               key={post.id}
+              href={post.href}
               className="absolute cursor-pointer group"
               style={{
                 left: `${pos.x}%`,
@@ -127,7 +129,7 @@ export default function Thoughts() {
               }}
               onMouseEnter={() => setHoveredIdx(i)}
               onMouseLeave={() => setHoveredIdx(null)}
-              onClick={() => setSelectedPost(post)}
+              onClick={post.href ? undefined : () => setSelectedPost(post)}
               data-interactive
             >
               <div
@@ -143,7 +145,7 @@ export default function Thoughts() {
                       : "hsl(var(--border))",
                   }}
                 >
-                  <span className="text-base md:text-lg">{post.emoji}</span>
+                  <span aria-hidden="true" className="text-base md:text-lg">{post.emoji}</span>
                 </div>
 
                 {/* Label */}
@@ -156,7 +158,7 @@ export default function Thoughts() {
                   </p>
                 </div>
               </div>
-            </div>
+            </Node>
           );
         })}
       </div>
