@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/ai_for_good_essay", "destination": "/ai_for_good_essay/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
