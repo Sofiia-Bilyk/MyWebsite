@@ -1,0 +1,19 @@
+{
+  "classNames": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "epoch": 190,
+  "validationMacroF1": 0.602755606174469,
+  "checkpointSha256": "60bf178e11fe52ab175b02e79d8f2767169907ff9e98007b0568c8fd7eb639a3",
+  "onnxSha256": "3e0151b31494817f179d01c9cfba3ade4202ed3a40b5ec333b15e4f5fbf73879",
+  "validation": {
+    "samples": 20,
+    "maxAbsoluteLogitError": 2.86102294921875e-06
+  }
+}

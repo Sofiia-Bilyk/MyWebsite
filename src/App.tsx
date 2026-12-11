@@ -25,6 +25,8 @@ const CoverLetterPPRGHoldings = lazy(() => import("./pages/CoverLetterPPRGHoldin
 const CoverLetterStarSling = lazy(() => import("./pages/CoverLetterStarSling"));
 const CoverLetterYieldmo = lazy(() => import("./pages/CoverLetterYieldmo"));
 
+const FacialEmotionRecognition = lazy(() => import("./pages/FacialEmotionRecognition"));
+
 const queryClient = new QueryClient();
 
 function AppRoutes() {
@@ -47,6 +49,7 @@ function AppRoutes() {
     "/for_StarSling_0525": <CoverLetterStarSling />,
     "/for_Yieldmo_0526": <CoverLetterYieldmo />,
   };
+  standalonePages["/FacialEmotionRecognition"] = <FacialEmotionRecognition />;
   const isStandalone = location.pathname in standalonePages;
 
   if (isStandalone) {
