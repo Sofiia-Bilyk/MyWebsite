@@ -201,3 +201,35 @@ h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: 
 #runtime-status { color: #9f2636; line-height: 1.5; }
 .privacy-note { color: #536176; font-size: .85rem; line-height: 1.6; margin-top: 1.5rem; }
 video { transform: scaleX(-1); }
+
+/* Keep the desktop demo within the available window height. */
+@media (min-width: 45rem) and (min-height: 32rem) {
+  body {
+    box-sizing: border-box;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-block: 0.65rem;
+  }
+  h1 { font-size: clamp(1.5rem, 3.5vh, 2.4rem); flex-shrink: 0; }
+  .intro { margin-bottom: 0.65rem; flex-shrink: 0; }
+  .panels { flex: 1; min-height: 0; gap: 0.85rem; }
+  .panels section { min-height: 0; padding: 1rem; }
+  .camera-panel {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 0.65rem;
+  }
+  #preview { height: 100%; min-height: 0; aspect-ratio: auto; margin: 0; }
+  .interval-control { margin: 0; padding: 0.75rem; }
+  .interval-control label { font-size: 0.9rem; }
+  #evaluation-interval { min-height: 32px; margin: 0; }
+  #interval-help { margin-top: 0.45rem; }
+  #prediction-panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  #prediction-heading { margin: 0 0 0.5rem; font-size: 1.4rem; }
+  #expression { margin: 0 0 0.5rem; }
+  #bunny-art { min-height: 0; display: flex; align-items: center; justify-content: center; }
+  #bunny-art img { width: 100%; height: 100%; max-width: 22rem; object-fit: contain; }
+  #prediction-panel > p:last-child { margin: 0.5rem 0 0; }
+  .privacy-note { margin: 0.65rem 0 0; flex-shrink: 0; }
+}
