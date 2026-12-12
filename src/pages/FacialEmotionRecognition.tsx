@@ -3,7 +3,7 @@ import { useEffect } from "react";
 export default function FacialEmotionRecognition() {
   useEffect(() => {
     const previous = document.title;
-    document.title = "Facial Expression Recognition · Sofiia Bilyk";
+    document.title = "Facial Emotion Recognition · Sofiia Bilyk";
     return () => { document.title = previous; };
   }, []);
   return (

@@ -14,7 +14,7 @@
 body {
   margin: 0 auto;
   max-width: 72rem;
-  padding: 2rem 1rem;
+  padding: 0.75rem 1rem;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #17243a;
   background: #f4f7fb;
@@ -194,8 +194,8 @@ body {
 }
 
 html { color-scheme: light; }
-h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -.04em; }
-.intro { max-width: 48rem; color: #536176; line-height: 1.6; }
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -.04em; }
+.intro { max-width: none; margin: 0 0 1rem; color: #536176; line-height: 1.6; }
 .back-link { color: #2459c4; text-decoration: none; font-weight: 600; }
 #runtime-status:empty { display: none; }
 #runtime-status { color: #9f2636; line-height: 1.5; }
