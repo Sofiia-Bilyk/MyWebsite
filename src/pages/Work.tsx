@@ -14,8 +14,11 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
+import cnnArchitecture from "@/assets/cnn-architecture.webp";
+import cafeConfusion from "@/assets/cafe-confusion.png";
 import nttTeam1 from "@/assets/ntt-team-1.png";
 import nttTeam2 from "@/assets/ntt-team-2.png";
 import nttDemo from "@/assets/ntt-demo.png";
@@ -27,7 +30,6 @@ import csTaTeam from "@/assets/cs-ta-team.png";
 import eveCallsLogo from "@/assets/eve-calls-logo.png";
 import fuegoPresentation from "@/assets/fuego-presentation.png";
 import houndLineLogo from "@/assets/hound-line-logo.png";
-import cityKyiv from "@/assets/city-kyiv.jpg";
 
 function GitHubLogo({ className }: { className?: string }) {
   return (
@@ -37,9 +39,14 @@ function GitHubLogo({ className }: { className?: string }) {
   );
 }
 
-type ProjectPhoto = { src: string; alt: string; contain?: boolean };
+type ProjectPhoto = { src: string; alt: string; contain?: boolean; diagramTitle?: string };
 
 const PROJECT_PHOTOS: Record<string, ProjectPhoto[]> = {
+  "smart-bunny": [
+    { src: "/facial-emotion/bunny/sadness.png", alt: "Smart Bunny opens its arms and asks, ‘Big bunny hug?’", contain: true },
+    { src: cnnArchitecture, diagramTitle: "CNN architecture", alt: "Three convolution blocks process a grayscale face before pooling and classification into seven expressions." },
+    { src: cafeConfusion, diagramTitle: "CAFE confusion matrix", alt: "On 957 CAFE photos the model classified 10 of 118 fear expressions correctly and misclassified 38 as surprise." },
+  ],
   "eve-calls": [{ src: eveCallsLogo, alt: "EVE.Calls logo", contain: true }],
   fuego: [{ src: fuegoPresentation, alt: "Sofiia presenting Fuego.Earth" }],
   "1": [
@@ -58,9 +65,37 @@ const PROJECT_PHOTOS: Record<string, ProjectPhoto[]> = {
   "6": [],
 };
 
+function ProjectDiagram({ photo }: { photo: ProjectPhoto }) {
+  const [zoomed, setZoomed] = useState(false);
+
+  return (
+    <Dialog onOpenChange={() => setZoomed(false)}>
+      <DialogTrigger className="flex aspect-square w-full cursor-zoom-in flex-col items-center bg-card px-2 pt-2 pb-12 text-accent">
+        <span className="text-sm font-semibold">{photo.diagramTitle}</span>
+        <img src={photo.src} alt={photo.alt} loading="lazy" draggable={false} className="min-h-0 w-full flex-1 object-contain" />
+        <span className="text-xs">Expand ↗</span>
+      </DialogTrigger>
+      <DialogContent className="max-w-6xl bg-card [&>div]:grid-cols-1" aria-describedby={undefined}>
+        <DialogTitle className="pr-6">{photo.diagramTitle}</DialogTitle>
+        <div className="min-w-0 overflow-auto max-h-[65vh]">
+          <button
+            type="button"
+            aria-label={zoomed ? "Fit image" : "Zoom in"}
+            onClick={() => setZoomed(!zoomed)}
+            className={zoomed ? "block w-[150%] min-w-[960px] cursor-zoom-out" : "block w-full cursor-zoom-in"}
+          >
+            <img src={photo.src} alt={photo.alt} className={zoomed ? "w-full" : "max-h-[65vh] w-full object-contain"} />
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function ProjectGallery({ photos, company }: { photos: ProjectPhoto[]; company: string }) {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
+  const hasDiagrams = photos.some((photo) => photo.diagramTitle);
 
   useEffect(() => {
     if (!api) return;
@@ -84,18 +119,22 @@ function ProjectGallery({ photos, company }: { photos: ProjectPhoto[]; company: 
       <CarouselContent className="ml-0">
         {photos.map((photo, index) => (
           <CarouselItem key={photo.src} className="pl-0" aria-label={`${index + 1} of ${photos.length}`}>
-            <img
-              src={photo.src}
-              alt={photo.alt}
-              loading="lazy"
-              draggable={false}
-              className={`w-full aspect-[4/3] md:aspect-square bg-secondary ${photo.contain ? "object-contain" : "object-cover"}`}
-            />
+            {photo.diagramTitle ? (
+              <ProjectDiagram photo={photo} />
+            ) : (
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                draggable={false}
+                className={`w-full ${hasDiagrams ? "aspect-square" : "aspect-[4/3] md:aspect-square"} bg-secondary ${photo.contain ? "object-contain" : "object-cover"}`}
+              />
+            )}
           </CarouselItem>
         ))}
       </CarouselContent>
       {photos.length > 1 && (
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-2 pt-6 bg-gradient-to-t from-black/40 to-transparent">
+        <div className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-2 [&_button]:pointer-events-auto ${photos[current]?.diagramTitle ? "[&_button]:bg-secondary [&_button:hover]:text-accent" : "pt-6 bg-gradient-to-t from-black/40 to-transparent"}`}>
           <CarouselPrevious className="static translate-y-0 border-0 bg-white/90 text-foreground hover:bg-white" aria-label={`Previous ${company} photo`} />
           <span className="rounded-full bg-black/50 px-2 py-1 text-xs text-white" aria-live="polite">
             {current + 1} / {photos.length}
@@ -110,6 +149,13 @@ function ProjectGallery({ photos, company }: { photos: ProjectPhoto[]; company: 
 export default function Work() {
   const [selectedProject, setSelectedProject] = useState<typeof PROJECTS[0] | null>(null);
 
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (PROJECTS.some((project) => project.caseStudyTitle && project.id === id)) {
+      document.getElementById(id)?.scrollIntoView();
+    }
+  }, []);
+
   return (
     <div className="max-w-4xl mx-auto pt-8 md:pt-10">
       <h1 className="text-3xl md:text-4xl font-light tracking-[-1px] text-foreground mb-4">
@@ -118,11 +164,11 @@ export default function Work() {
 
       {/* Project list */}
         {[...PROJECTS].sort((a, b) => {
-          const order = ["1", "fuego", "3", "2", "4", "eve-calls", "5", "6"];
+          const order = ["1", "fuego", "3", "smart-bunny", "2", "4", "eve-calls", "5", "6"];
           return order.indexOf(a.id) - order.indexOf(b.id);
         }).map((project) => {
           const projectPositions = ["Founder & Math Instructor", "SWE & TPM", "Co-founder"];
-          const isProject = projectPositions.includes(project.position);
+          const isProject = !!project.caseStudyTitle || projectPositions.includes(project.position);
           const labelText = isProject ? "Project" : "Work Experience";
           const photos = [...(PROJECT_PHOTOS[project.id] ?? [])];
           if (project.endImage) {
@@ -131,7 +177,8 @@ export default function Work() {
           return (
           <div
             key={project.id}
-            className="relative overflow-hidden bg-card border-hairline border-border rounded-lg p-4 pr-12 grid grid-cols-1 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-4 items-start mb-3"
+            id={project.caseStudyTitle ? project.id : undefined}
+            className="relative scroll-mt-24 overflow-hidden bg-card border-hairline border-border rounded-lg p-4 pr-12 grid grid-cols-1 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-4 items-start mb-3"
           >
             {/* Vertical side label */}
             <div
@@ -189,7 +236,7 @@ export default function Work() {
               <span>{project.period}</span>
             </div>
 
-            {project.id === "fuego" && <p className="text-sm text-muted-foreground leading-relaxed mb-3">{project.description}</p>}
+            {(project.id === "fuego" || project.caseStudyTitle) && <p className={`text-sm leading-relaxed mb-3 ${project.caseStudyTitle ? "text-foreground" : "text-muted-foreground"}`}>{project.description}</p>}
             {/* Bullet points */}
             <ul className="space-y-1 mb-2">
               {project.bullets.map((bullet, j) => (
@@ -208,7 +255,7 @@ export default function Work() {
               }}
               className="text-sm text-accent font-medium cursor-pointer hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Click here to learn more
+              {project.caseStudyTitle ? "Read the case study →" : "Click here to learn more"}
             </button>
             </div>
           {photos.length > 0 && <ProjectGallery photos={photos} company={project.company} />}
@@ -222,47 +269,61 @@ export default function Work() {
           <DialogContent className="sm:max-w-lg bg-card">
             <DialogHeader className="text-left">
               <span className="text-[10px] uppercase tracking-[1.8px] text-accent mb-2 block">
-                {selectedProject.category}
+                {selectedProject.caseStudyTitle ? `${selectedProject.company} · Case study` : selectedProject.category}
               </span>
               <DialogTitle className="text-foreground text-xl mb-1">
-                {selectedProject.position}
+                {selectedProject.caseStudyTitle ?? selectedProject.position}
               </DialogTitle>
               <DialogDescription asChild>
                 <div className="text-muted-foreground">
-                  {/* Structured details */}
-                  <div className="space-y-1.5 mt-2 mb-4">
-                    <div className="flex gap-2 text-sm">
-                      <span className="text-soft min-w-[80px]">Company</span>
-                      <span className="text-foreground">{selectedProject.company}</span>
-                    </div>
-                    <div className="flex gap-2 text-sm">
-                      <span className="text-soft min-w-[80px]">Location</span>
-                      <span className="text-foreground">{selectedProject.location}</span>
-                    </div>
-                    <div className="flex gap-2 text-sm">
-                      <span className="text-soft min-w-[80px]">Period</span>
-                      <span className="text-foreground">{selectedProject.period}</span>
-                    </div>
-                  </div>
+                  {selectedProject.caseStudyTitle ? (
+                    <>
+                      <p className="text-sm leading-relaxed whitespace-pre-line">{selectedProject.fullDescription}</p>
+                      <div className="mt-4 flex flex-wrap gap-5">
+                        {selectedProject.links?.map((link) => (
+                          <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:underline">
+                            {link.label} ↗
+                          </a>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Structured details */}
+                      <div className="space-y-1.5 mt-2 mb-4">
+                        <div className="flex gap-2 text-sm">
+                          <span className="text-soft min-w-[80px]">Company</span>
+                          <span className="text-foreground">{selectedProject.company}</span>
+                        </div>
+                        <div className="flex gap-2 text-sm">
+                          <span className="text-soft min-w-[80px]">Location</span>
+                          <span className="text-foreground">{selectedProject.location}</span>
+                        </div>
+                        <div className="flex gap-2 text-sm">
+                          <span className="text-soft min-w-[80px]">Period</span>
+                          <span className="text-foreground">{selectedProject.period}</span>
+                        </div>
+                      </div>
 
-                  {/* Full description */}
-                  <div className="text-sm leading-relaxed mb-4 whitespace-pre-line">
-                    {selectedProject.fullDescription}
-                  </div>
+                      {/* Full description */}
+                      <div className="text-sm leading-relaxed mb-4 whitespace-pre-line">
+                        {selectedProject.fullDescription}
+                      </div>
 
-                  {/* Key contributions */}
-                  <p className="text-[10px] uppercase tracking-[1.8px] text-accent mb-2">
-                    Key Contributions
-                  </p>
-                  <ul className="space-y-1.5 mb-4">
-                    {selectedProject.bullets.map((bullet, j) => (
-                      <li key={j} className="text-sm leading-relaxed flex gap-2">
-                        <span className="text-accent mt-0.5 shrink-0">•</span>
-                        {bullet}
-                      </li>
-                    ))}
-                  </ul>
-
+                      {/* Key contributions */}
+                      <p className="text-[10px] uppercase tracking-[1.8px] text-accent mb-2">
+                        Key Contributions
+                      </p>
+                      <ul className="space-y-1.5 mb-4">
+                        {selectedProject.bullets.map((bullet, j) => (
+                          <li key={j} className="text-sm leading-relaxed flex gap-2">
+                            <span className="text-accent mt-0.5 shrink-0">•</span>
+                            {bullet}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               </DialogDescription>
             </DialogHeader>

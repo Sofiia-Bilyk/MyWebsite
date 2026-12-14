@@ -49,6 +49,7 @@ export interface Project {
   location: string;
   description: string;
   fullDescription: string;
+  caseStudyTitle?: string;
   bullets: string[];
   period: string;
   tags: string[];
@@ -89,6 +90,28 @@ export const PROJECTS: Project[] = [
     filter: ["tpm", "uiux"],
     featured: true,
     chips: ["Technical Project Management", "Full-Stack Development", "Cross-Functional Leadership"],
+  },
+  {
+    id: "smart-bunny",
+    category: "Project",
+    position: "ML Engineer & Product Designer",
+    company: "Smart Bunny",
+    location: "Minerva University",
+    period: "Oct – Dec 2026",
+    caseStudyTitle: "What if the bunny guesses wrong?",
+    description: "Could a toy tell when a child wants comfort? I built a webcam prototype to explore that question for children growing up amid war in Ukraine.",
+    fullDescription: "I grew up in Ukraine. When I pictured a child waiting out an air raid at school, I wondered what a toy could offer when a teacher has a whole classroom to look after.\n\nMy first prototype uses a webcam to pair a facial expression with an illustrated response. If the model predicts fear, the bunny offers its blanket. If it predicts surprise, the bunny excitedly asks what happened.\n\nI trained a convolutional neural network in PyTorch. It reached 61.9% accuracy on 7,178 FER2013 test images. I exported the model to ONNX and used OpenCV to locate faces, so the demo can run on the visitor’s device.\n\nThen I compared five models on two samples with the same number of images per expression. My best model scored 57.4% on FER2013 and 49.8% on CAFE. I couldn’t isolate the effect of age, since the photo conditions differed and FER2013 ages were unverified.\n\nOf 118 CAFE photos showing children posing with a fearful expression, only 10 would have prompted the bunny to offer its blanket. It would have responded with surprise 38 times. And even a correct label on a posed photograph tells me little about what a child wants.\n\nWhat I’d test next is a physical control. A child could squeeze the bunny’s paw to start a slow breathing motion and squeeze again to stop. The web demo tests expression recognition. The paw interaction is a proposal, and its effects haven’t been tested with children.",
+    bullets: [
+      "Trained a PyTorch CNN from scratch to recognize seven facial expressions. It runs in the browser, so camera images stay on the device.",
+      "Compared five models on 1,914 images. Training with flips and rotations raised accuracy from 38% to 50% on 957 photos of 115 children.",
+      "Built a live demo that turns webcam snapshots into illustrated responses, typically in under 200 ms on my laptop.",
+    ],
+    links: [
+      { kind: "website", label: "Try the live demo", href: "/FacialEmotionRecognition" },
+      { kind: "github", label: "View code on GitHub", href: "https://github.com/Sofiia-Bilyk/Facial-Emotion-Recognition" },
+    ],
+    tags: ["PyTorch", "Computer Vision", "OpenCV", "ONNX", "Product Design"],
+    filter: ["ml", "uiux"],
   },
   {
     id: "2",
